@@ -1,0 +1,167 @@
+menu "Canon PTP tethering"
+
+config TETHER_ENABLE
+    bool "Enable Wi-Fi image tethering"
+    default y
+    help
+        Enables the PSRAM-backed JPEG/RAW transfer pipeline and the
+        authenticated TCP sender. Captured images are not written to local
+        flash or an SD card.
+
+config TETHER_WIFI_SSID
+    string "Wi-Fi SSID"
+    depends on TETHER_ENABLE
+    default ""
+    help
+        SSID used by the ESP-Hosted station interface.
+
+config TETHER_WIFI_PASSWORD
+    string "Wi-Fi password"
+    depends on TETHER_ENABLE
+    default ""
+    help
+        WPA2 password for the configured station SSID.
+
+config TETHER_SERVER_IP
+    string "PC receiver IPv4 address"
+    depends on TETHER_ENABLE
+    default "192.168.0.100"
+    help
+        IPv4 address of the Python receiver.
+
+config TETHER_SERVER_PORT
+    int "PC receiver TCP port"
+    depends on TETHER_ENABLE
+    range 1 65535
+    default 5001
+    help
+        TCP listen port configured on the Python receiver.
+
+config TETHER_DEVICE_ID
+    string "Tether device identifier"
+    depends on TETHER_ENABLE
+    default "esp32p4-canon-01"
+    help
+        Stable sender identity used as part of receiver deduplication.
+
+config TETHER_AUTH_TOKEN
+    string "PC receiver authentication token"
+    depends on TETHER_ENABLE
+    default "change-me"
+    help
+        Replace the default value. Tether initialization deliberately fails
+        while this token is unchanged.
+
+config TETHER_TCP_CONNECT_TIMEOUT_MS
+    int "PC TCP connect timeout (ms)"
+    depends on TETHER_ENABLE
+    range 1000 30000
+    default 5000
+    help
+        Maximum duration of the nonblocking TCP connect operation.
+
+config TETHER_TCP_CHUNK_KB
+    int "TCP FILE_DATA chunk size (KiB)"
+    depends on TETHER_ENABLE
+    range 8 64
+    default 32
+    help
+        PSRAM data is sent directly in frames of this size.
+
+config TETHER_TCP_IDLE_TIMEOUT_SEC
+    int "Persistent TCP idle close timeout (seconds)"
+    depends on TETHER_ENABLE
+    range 5 300
+    default 30
+    help
+        An authenticated connection is closed when the transfer queue remains
+        empty for this interval. A later JPEG establishes a new session.
+
+config TETHER_WIFI_AUTO_STOP
+    bool "Stop Wi-Fi after camera and transfer idle timeout"
+    depends on TETHER_ENABLE
+    default y
+
+config TETHER_WIFI_IDLE_STOP_TIMEOUT_MS
+    int "Wi-Fi auto-stop idle timeout (ms)"
+    depends on TETHER_ENABLE && TETHER_WIFI_AUTO_STOP
+    range 5000 300000
+    default 30000
+
+config TETHER_WIFI_START_ON_PTP_READY
+    bool "Start Wi-Fi when Canon PTP tether is ready"
+    depends on TETHER_ENABLE
+    default y
+
+config TETHER_WIFI_LISTEN_INTERVAL
+    int "Wi-Fi STA listen interval"
+    depends on TETHER_ENABLE
+    range 1 10
+    default 3
+    help
+        AP DTIM configuration determines the actual power-saving effect.
+
+config TETHER_EVENT_POLL_IDLE_MS
+    int "Canon EOS idle event poll interval (ms)"
+    depends on TETHER_ENABLE
+    range 250 5000
+    default 750
+
+config TETHER_EVENT_POLL_ACTIVE_MS
+    int "Canon EOS active event poll interval (ms)"
+    depends on TETHER_ENABLE
+    range 50 1000
+    default 100
+
+config TETHER_EVENT_ACTIVE_WINDOW_MS
+    int "Canon EOS active event window (ms)"
+    depends on TETHER_ENABLE
+    range 500 10000
+    default 3000
+
+config TETHER_OBJECT_SCAN_HEALTHY_MS
+    int "Fallback object scan interval while GetEvent is healthy (ms)"
+    depends on TETHER_ENABLE
+    range 3000 120000
+    default 15000
+    help
+        Full GetObjectHandles scans are infrequent while consecutive Canon
+        GetEvent transactions are valid.
+
+config TETHER_OBJECT_SCAN_DEGRADED_MS
+    int "Fallback object scan interval while GetEvent is degraded (ms)"
+    depends on TETHER_ENABLE
+    range 250 10000
+    default 1500
+    help
+        Used after transport, response, parsing, or pending-event overflow
+        failures. The first degraded scan is requested immediately.
+
+config TETHER_PSRAM_CACHE_MB
+    int "Completed image PSRAM cache limit (MiB)"
+    depends on TETHER_ENABLE && SPIRAM
+    range 4 30
+    default 28
+    help
+        Upper bound for completed images waiting in the 32 MiB PSRAM. The
+        default leaves headroom for ESP-Hosted, USB, TCP, and task data. If a
+        single image is larger than this limit or no contiguous block is
+        available, it remains on the camera and is retried instead of being
+        written to local storage.
+
+config TETHER_TRANSFER_JOB_POOL_SIZE
+    int "Transfer job pool entries"
+    depends on TETHER_ENABLE
+    range 4 32
+    default 8
+    help
+        Fixed pointer pool shared by PSRAM-backed TCP jobs and the ready queue.
+
+config TETHER_RUNTIME_METRICS
+    bool "Log file-level tether performance and stack metrics"
+    depends on TETHER_ENABLE
+    default y
+    help
+        Logs one summary per completed file, never one line per data chunk.
+
+endmenu

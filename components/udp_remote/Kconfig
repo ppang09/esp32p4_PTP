@@ -1,0 +1,104 @@
+menu "UDP camera remote"
+
+config UDP_REMOTE_ENABLE
+    bool "Enable authenticated UDP camera remote"
+    depends on TETHER_ENABLE
+    default n
+    help
+        Accept authenticated camera commands on a UDP socket. Wi-Fi remains
+        owned and initialized by the existing tether Wi-Fi module.
+
+config UDP_REMOTE_PORT
+    int "UDP listen port"
+    depends on UDP_REMOTE_ENABLE
+    range 1 65535
+    default 5002
+
+config UDP_REMOTE_AUTH_KEY
+    string "UDP HMAC authentication key"
+    depends on UDP_REMOTE_ENABLE
+    default "not-configured"
+    help
+        Shared secret used for HMAC-SHA256. The component refuses to start
+        with this placeholder, an empty value, or change-me. Never commit the
+        real key to sdkconfig.defaults.
+
+config UDP_REMOTE_ALLOW_ANY_SENDER
+    bool "Allow any authenticated sender ID"
+    depends on UDP_REMOTE_ENABLE
+    default n
+
+config UDP_REMOTE_ALLOWED_SENDER_ID
+    hex "Allowed sender ID"
+    depends on UDP_REMOTE_ENABLE && !UDP_REMOTE_ALLOW_ANY_SENDER
+    range 0x00000000 0xffffffff
+    default 0x00000001
+
+config UDP_REMOTE_TASK_CORE
+    int "UDP task core"
+    depends on UDP_REMOTE_ENABLE
+    range 0 1
+    default 0
+
+config UDP_REMOTE_TASK_PRIORITY
+    int "UDP task priority"
+    depends on UDP_REMOTE_ENABLE
+    range 1 10
+    default 4
+
+config UDP_REMOTE_TASK_STACK_SIZE
+    int "UDP task stack size"
+    depends on UDP_REMOTE_ENABLE
+    range 4096 6144
+    default 5120
+
+config UDP_REMOTE_QUEUE_LENGTH
+    int "Camera command queue length"
+    depends on UDP_REMOTE_ENABLE
+    range 1 32
+    default 8
+
+config UDP_REMOTE_DUPLICATE_HISTORY
+    int "Recent sender/sequence history size"
+    depends on UDP_REMOTE_ENABLE
+    range 8 64
+    default 32
+
+config UDP_REMOTE_ACK_AUTH_FAILURE
+    bool "Send ACK for authentication failures"
+    depends on UDP_REMOTE_ENABLE
+    default n
+    help
+        Disabled by default so unauthenticated clients cannot probe whether
+        their packet reached a configured remote endpoint.
+
+config UDP_REMOTE_VERBOSE_LOG
+    bool "Log accepted and rejected packet details"
+    depends on UDP_REMOTE_ENABLE
+    default y
+
+config UDP_REMOTE_SHOOT_MIN_INTERVAL_MS
+    int "Minimum SHOOT execution interval (ms)"
+    depends on UDP_REMOTE_ENABLE
+    range 100 10000
+    default 1000
+
+config UDP_REMOTE_APERTURE_MIN_INTERVAL_MS
+    int "Minimum aperture command execution interval (ms)"
+    depends on UDP_REMOTE_ENABLE
+    range 50 5000
+    default 100
+
+config UDP_REMOTE_SHOOT_TTL_MS
+    int "SHOOT command TTL (ms)"
+    depends on UDP_REMOTE_ENABLE
+    range 100 5000
+    default 1000
+
+config UDP_REMOTE_APERTURE_TTL_MS
+    int "Aperture command TTL (ms)"
+    depends on UDP_REMOTE_ENABLE
+    range 100 10000
+    default 2000
+
+endmenu

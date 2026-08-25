@@ -1,0 +1,8 @@
+## IDF Component Manager Manifest File
+## ESP-IDF 6.x에서는 USB Host Library가 IDF 본체 컴포넌트가 아니므로 managed component로 가져온다.
+dependencies:
+  espressif/usb: "^1.4.0"
+  # 1.x Wi-Fi Remote includes ESP-IDF 6.0 compatibility fixes and requires
+  # ESP-Hosted 2.11 or newer on ESP32-P4.
+  espressif/esp_wifi_remote: "^1.6.3"
+  espressif/esp_hosted: "^2.12.11"

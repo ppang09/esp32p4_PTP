@@ -1,0 +1,107 @@
+menu "Sharp LS013B7DH03 Memory LCD"
+
+config LS013B7DH03_ENABLE
+    bool "Enable LS013B7DH03 display"
+    default n
+    help
+        Enable after the display has been wired and configure the SPI GPIOs
+        below for the actual connection. The tether pipeline runs headless
+        while this option is disabled.
+
+if LS013B7DH03_ENABLE
+
+config LS013B7DH03_SPI_HOST
+    int "SPI host (SPI2_HOST=1, SPI3_HOST=2)"
+    range 1 2
+    default 1
+
+config LS013B7DH03_GPIO_SCLK
+    int "SCLK GPIO"
+    range 16 54
+    default 20
+
+config LS013B7DH03_GPIO_MOSI
+    int "SI / MOSI GPIO"
+    range 16 54
+    default 21
+
+config LS013B7DH03_GPIO_CS
+    int "SCS / CS GPIO"
+    range 16 54
+    default 22
+
+config LS013B7DH03_SPI_CLOCK_HZ
+    int "SPI clock frequency (Hz)"
+    range 100000 2000000
+    default 2000000
+    help
+        Start at the validated 2 MHz maximum. The panel is updated as a full
+        128x128 frame on every test frame.
+
+config LS013B7DH03_TARGET_FPS
+    int "Target test refresh rate (FPS)"
+    range 1 79
+    default 60
+
+choice LS013B7DH03_ROTATION
+    prompt "Display rotation"
+    default LS013B7DH03_ROTATION_0
+    help
+        Rotate the complete test screen and UI clockwise before it is sent
+        to the panel. The logical framebuffer remains 128x128.
+
+config LS013B7DH03_ROTATION_0
+    bool "0 degrees"
+
+config LS013B7DH03_ROTATION_90
+    bool "90 degrees clockwise"
+
+config LS013B7DH03_ROTATION_180
+    bool "180 degrees"
+
+config LS013B7DH03_ROTATION_270
+    bool "270 degrees clockwise"
+
+endchoice
+
+config LS013B7DH03_ROTATION_DEGREES
+    int
+    default 0 if LS013B7DH03_ROTATION_0
+    default 90 if LS013B7DH03_ROTATION_90
+    default 180 if LS013B7DH03_ROTATION_180
+    default 270 if LS013B7DH03_ROTATION_270
+
+config LS013B7DH03_UI_ENABLE
+    bool "Enable status and image-format UI"
+    default y
+
+if LS013B7DH03_UI_ENABLE
+
+config LS013B7DH03_BUTTON_DOWN_GPIO
+    int "Down button GPIO"
+    range 16 54
+    default 27
+
+config LS013B7DH03_BUTTON_SELECT_GPIO
+    int "Select / long-press Back button GPIO"
+    range 16 54
+    default 33
+
+config LS013B7DH03_BUTTON_UP_GPIO
+    int "Up button GPIO"
+    range 16 54
+    default 36
+
+config LS013B7DH03_BUTTON_LONG_PRESS_MS
+    int "Back/cancel long-press time (ms)"
+    range 400 3000
+    default 800
+
+config LS013B7DH03_BUTTON_ACTIVE_LOW
+    bool "Buttons are active-low with internal pull-ups"
+    default y
+
+endif
+
+endif
+endmenu
