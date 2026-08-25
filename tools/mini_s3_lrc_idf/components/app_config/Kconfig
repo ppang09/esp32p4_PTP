@@ -1,0 +1,147 @@
+menu "MiniS3 UDP Camera Remote"
+
+choice REMOTE_MODE_DEFAULT
+    prompt "Default mode when NVS has no saved mode"
+    default REMOTE_MODE_DEFAULT_UDP
+    config REMOTE_MODE_DEFAULT_UDP
+        bool "UDP"
+    config REMOTE_MODE_DEFAULT_BLE
+        bool "BLE HID"
+endchoice
+
+config REMOTE_BLE_HID_ENABLE
+    bool "Enable BLE HID compatibility mode"
+    default y
+
+config REMOTE_WIFI_SSID
+    string "2.4 GHz Wi-Fi SSID"
+    default ""
+config REMOTE_WIFI_PASSWORD
+    string "Wi-Fi password"
+    default ""
+    help
+        Secret. Do not put a real value in sdkconfig.defaults or commit sdkconfig.
+config UDP_REMOTE_TARGET_IP
+    string "Fallback ESP32-P4 IPv4 address"
+    default ""
+    help
+        Optional fallback used until CanonTetherReceiver provisions an address.
+        A successfully provisioned address is stored in NVS and takes priority.
+config UDP_REMOTE_TARGET_PORT
+    int "ESP32-P4 UDP port"
+    range 1 65535
+    default 5002
+config UDP_REMOTE_CONFIG_PORT
+    int "S3 provisioning UDP port"
+    range 1 65535
+    default 5003
+    help
+        Receives authenticated P4 target settings broadcast by
+        CanonTetherReceiver.
+config UDP_REMOTE_AUTH_KEY
+    string "HMAC shared secret"
+    default "change-me"
+    help
+        Secret. Do not put a real value in sdkconfig.defaults or commit sdkconfig.
+config UDP_REMOTE_FIXED_SENDER_ID_ENABLE
+    bool "Use fixed sender ID"
+    default n
+config UDP_REMOTE_FIXED_SENDER_ID
+    hex "Fixed sender ID"
+    range 1 0xFFFFFFFE
+    default 0x12345678
+    depends on UDP_REMOTE_FIXED_SENDER_ID_ENABLE
+
+config UDP_REMOTE_ACK_TIMEOUT_MS
+    int "ACK timeout (ms)"
+    range 10 5000
+    default 80
+config UDP_REMOTE_MAX_RETRIES
+    int "Maximum send attempts"
+    range 1 10
+    default 3
+config UDP_REMOTE_RETRY_INTERVAL_MS
+    int "Retry interval (ms)"
+    range 0 5000
+    default 30
+config UDP_REMOTE_QUEUE_LENGTH
+    int "Command queue length"
+    range 1 32
+    default 8
+config UDP_REMOTE_SHOOT_TTL_MS
+    int "SHOOT TTL (ms)"
+    range 100 10000
+    default 1000
+config UDP_REMOTE_APERTURE_TTL_MS
+    int "Aperture command TTL (ms)"
+    range 100 10000
+    default 2000
+config UDP_REMOTE_TASK_CORE
+    int "UDP task core (-1 means no affinity)"
+    range -1 1
+    default 0
+config UDP_REMOTE_TASK_PRIORITY
+    int "UDP task priority"
+    range 1 24
+    default 7
+config UDP_REMOTE_TASK_STACK_SIZE
+    int "UDP task stack size"
+    range 3072 16384
+    default 6144
+
+config REMOTE_BUTTON_DEBOUNCE_MS
+    int "Button debounce (ms)"
+    range 10 200
+    default 35
+config REMOTE_MODE_LONG_PRESS_MS
+    int "MODE long press (ms)"
+    range 500 10000
+    default 2000
+
+config REMOTE_WIFI_POWER_SAVE
+    bool "Use WIFI_PS_MIN_MODEM"
+    default y
+config REMOTE_OLED_ENABLE
+    bool "Enable SSD1306 OLED"
+    default y
+config REMOTE_WS2812_ENABLE
+    bool "Enable WS2812 status LED"
+    default y
+config REMOTE_BATTERY_ENABLE
+    bool "Enable battery monitor"
+    default y
+
+config REMOTE_GPIO_UP
+    int "UP GPIO"
+    range 0 48
+    default 7
+config REMOTE_GPIO_DOWN
+    int "DOWN GPIO"
+    range 0 48
+    default 6
+config REMOTE_GPIO_SHOOT
+    int "SHOOT GPIO"
+    range 0 48
+    default 5
+config REMOTE_GPIO_MODE
+    int "MODE/PAIR GPIO"
+    range 0 48
+    default 4
+config REMOTE_GPIO_VBAT
+    int "Battery ADC GPIO"
+    range 0 20
+    default 3
+config REMOTE_GPIO_OLED_SDA
+    int "OLED SDA GPIO"
+    range 0 48
+    default 8
+config REMOTE_GPIO_OLED_SCL
+    int "OLED SCL GPIO"
+    range 0 48
+    default 9
+config REMOTE_GPIO_WS2812
+    int "WS2812 GPIO"
+    range 0 48
+    default 48
+
+endmenu
